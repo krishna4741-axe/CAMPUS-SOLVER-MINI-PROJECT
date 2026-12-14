@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusSolver</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Segoe UI,Arial,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;color:#222}
+.nav{background:#1e3a8a;color:#fff;padding:18px;text-align:center;font-size:24px;font-weight:bold;box-shadow:0 4px 8px #0002}
+.page{display:none;padding:28px 18px;min-height:calc(100vh - 65px)}.page.active{display:block}
+.welcome-container{min-height:75vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.welcome-title{font-size:clamp(32px,7vw,48px);color:white;margin-bottom:18px;text-shadow:2px 2px 4px #0005}
+.welcome-subtitle{font-size:18px;color:#fffe;margin-bottom:32px}
+button{cursor:pointer;border:0}
+.welcome-btn,.submit-btn{padding:14px 25px;background:#2563eb;color:white;border-radius:10px;font-size:16px;font-weight:bold}
+.welcome-btn{border-radius:30px;padding:15px 45px}
+.page-header{text-align:center;color:white;margin:12px 0 28px}.page-header h2{font-size:30px;margin-bottom:8px}.page-header p{opacity:.9}
+.blocks,.category-blocks{display:flex;justify-content:center;gap:25px;flex-wrap:wrap;margin:45px auto}
+.block,.category-block{width:210px;min-height:180px;background:white;color:#1e3a8a;border-radius:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:20px;font-weight:bold;cursor:pointer;box-shadow:0 8px 25px #0003;transition:.2s}
+.category-block{height:190px}.block:hover,.category-block:hover{transform:translateY(-6px);background:#eff6ff}
+.block-icon,.category-icon{font-size:48px}
+.back-btn{padding:10px 20px;background:#ffffff30;color:white;border:2px solid white;border-radius:25px;margin:0 0 18px}
+.logout-btn{float:right}
+.auth-box,.problem-container{max-width:800px;margin:0 auto;background:white;border-radius:15px;padding:25px;box-shadow:0 10px 35px #0003}
+.auth-box{max-width:430px}.auth-box label{display:block;color:#1e3a8a;font-weight:bold;margin:13px 0 6px}
+.auth-box input,.custom-problem{width:100%;padding:12px;border:2px solid #ddd;border-radius:9px;font-size:15px}
+.auth-box input:focus,.custom-problem:focus{outline:none;border-color:#2563eb}
+.auth-box .submit-btn{width:100%;margin-top:18px}.auth-msg{margin-top:13px;min-height:20px;font-size:14px}.error{color:#dc2626}.ok{color:#059669}
+.problem-title{color:#1e3a8a;margin:10px 0 17px;border-bottom:2px solid #eee;padding-bottom:10px}
+.problem-list{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:25px}
+.problem-btn{padding:11px 15px;background:#f0f4ff;color:#1e3a8a;border:2px solid #2563eb;border-radius:25px}
+.problem-btn.selected,.problem-btn:hover{background:#2563eb;color:white}
+.custom-problem{min-height:100px;resize:vertical;margin-bottom:16px}
+.photo-upload{padding:15px;border:2px dashed #2563eb;border-radius:10px;background:#f0f4ff;margin:5px 0 18px}
+.photo-upload label{display:block;color:#1e3a8a;font-weight:bold;margin-bottom:10px}
+.photo-upload input{width:100%}
+.photo-preview{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.photo-preview img{width:105px;height:95px;object-fit:cover;border-radius:9px;border:2px solid #2563eb}
+.submit-btn{width:100%;background:#10b981}.submit-btn:hover{background:#059669}
+.admin-container{max-width:1000px;margin:auto}
+.filter-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-bottom:20px}
+.filter-btn{padding:10px 16px;background:white;color:#1e3a8a;border-radius:22px}
+.filter-btn.active{background:#1e3a8a;color:white}
+.complaint-card{background:white;padding:20px;border-radius:14px;margin-bottom:15px;box-shadow:0 5px 20px #0002}
+.complaint-header,.complaint-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.complaint-category,.status-badge{padding:7px 13px;border-radius:20px;font-size:12px;font-weight:bold}
+.category-teaching{background:#dbeafe;color:#1e40af}.category-it{background:#fef3c7;color:#92400e}.category-cleaning{background:#d1fae5;color:#065f46}
+.complaint-issue{font-size:18px;font-weight:bold;color:#1e3a8a;margin:15px 0 8px}
+.complaint-desc{color:#555;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:12px}
+.meta{font-size:13px;color:#666;margin:8px 0;overflow-wrap:anywhere}
+.status-pending{background:#fef3c7;color:#92400e}.status-processing{background:#dbeafe;color:#1e40af}.status-resolved{background:#d1fae5;color:#065f46}
+.status-select{padding:9px;border:2px solid #ddd;border-radius:8px}
+.history-box{background:#f0f4ff;padding:13px;border-radius:10px;margin-top:15px}
+.history-box h4{color:#1e3a8a;margin-bottom:9px}
+.history-item{background:white;border-left:3px solid #2563eb;padding:10px;margin:8px 0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.empty-state{text-align:center;padding:45px 15px;color:#666;background:white;border-radius:14px}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:9}
+.success-message{display:none;position:fixed;z-index:10;top:50%;left:50%;transform:translate(-50%,-50%);background:white;padding:30px;border-radius:15px;text-align:center;width:min(90%,380px);box-shadow:0 15px 50px #0005}
+.success-icon{font-size:55px;margin-bottom:12px}.success-message p{margin:12px 0 20px;color:#555}
+.small-note{font-size:12px;color:#666;margin-top:10px;line-height:1.5}
+@media(max-width:600px){.page{padding:20px 12px}.auth-box,.problem-container{padding:18px}.complaint-footer{align-items:flex-start}.category-block{width:145px;height:160px;min-height:160px;font-size:16px}.category-icon{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="nav">🎓 CampusSolver</div>
+
+<section id="page-welcome" class="page active">
+  <div class="welcome-container">
+    <h1 class="welcome-title">Welcome to CampusSolver</h1>
+    <p class="welcome-subtitle">Your one-stop solution for campus complaint management</p>
+    <button class="welcome-btn" onclick="showPage('role-select')">Get Started →</button>
+  </div>
+</section>
+
+<section id="page-role-select" class="page">
+  <div class="page-header"><h2>Select Your Role</h2><p>Choose how you want to access the system</p></div>
+  <div class="blocks">
+    <div class="block" onclick="showPage('admin-login')"><div class="block-icon">👨‍💼</div>Admin</div>
+    <div class="block" onclick="showPage('student-verify')"><div class="block-icon">👤</div>Student / User</div>
+  </div>
+</section>
+
+<section id="page-admin-login" class="page">
+  <button class="back-btn" onclick="showPage('role-select')">← Back</button>
+  <div class="page-header"><h2>👨‍💼 Admin Login</h2><p>Sign in to manage complaints</p></div>
+  <div class="auth-box">
+    <label for="adm-user">Username</label><input id="adm-user" autocomplete="username" placeholder="Enter username">
+    <label for="adm-pass">Password</label><input id="adm-pass" type="password" autocomplete="current-password" placeholder="Enter password">
+    <button class="submit-btn" onclick="adminLogin()">Login</button>
+    <div id="adm-msg" class="auth-msg"></div>
+    <p class="small-note">Demo login: username <b>admin</b>, password <b>admin123</b>. Change this before real deployment.</p>
+  </div>
+</section>
+
+<section id="page-student-verify" class="page">
+  <button class="back-btn" onclick="showPage('role-select')">← Back</button>
+  <div class="page-header"><h2>📧 Verify Your Email</h2><p>Enter your email to continue</p></div>
+  <div class="auth-box">
+    <label for="stu-email">College email</label><input id="stu-email" type="email" placeholder="name@college.edu" autocomplete="email">
+    <button class="submit-btn" onclick="sendOtp()">Send Code</button>
+    <div id="otp-step" style="display:none">
+      <label for="stu-otp">Enter 6-digit code</label><input id="stu-otp" inputmode="numeric" maxlength="6" placeholder="123456">
+      <button class="submit-btn" onclick="verifyOtp()">Verify</button>
+    </div>
+    <div id="stu-msg" class="auth-msg"></div>
+    <p class="small-note">Demo mode: this single-file version displays a test code. Real email delivery requires a secure backend.</p>
+  </div>
+</section>
+
+<section id="page-user-category" class="page">
+  <button class="back-btn" onclick="showPage('role-select')">← Back</button>
+  <div class="page-header"><h2>Select Your Department</h2><p>Choose the department for your complaint</p></div>
+  <div class="category-blocks">
+    <div class="category-block" onclick="openComplaintPage('Teaching')"><div class="category-icon">📚</div>Teaching Staff</div>
+    <div class="category-block" onclick="openComplaintPage('IT')"><div class="category-icon">💻</div>IT Staff</div>
+    <div class="category-block" onclick="openComplaintPage('Cleaning')"><div class="category-icon">🧹</div>Cleaning Staff</div>
+  </div>
+</section>
+
+<section id="page-teaching" class="page complaint-page">
+  <button class="back-btn" onclick="showPage('user-category')">← Back</button>
+  <div class="page-header"><h2>📚 Teaching Staff Complaints</h2><p>Select a problem or describe your issue</p></div>
+  <div class="problem-container">
+    <h3 class="problem-title">Common Issues</h3><div class="problem-list" id="teaching-problems"></div>
+    <h3 class="problem-title">Describe Your Problem</h3><textarea class="custom-problem" id="teaching-desc" placeholder="Type your problem here in detail..."></textarea>
+    <div class="photo-upload"><label for="teaching-photo">📷 Take a photo or choose from gallery (max 5 photos, 5 MB each)</label><input type="file" id="teaching-photo" accept="image/*" capture="environment" multiple onchange="previewPhotos('Teaching')"><div class="photo-preview" id="teaching-preview"></div></div>
+    <button class="submit-btn" onclick="submitComplaint('Teaching')">Submit Complaint</button>
+  </div>
+</section>
+
+<section id="page-it" class="page complaint-page">
+  <button class="back-btn" onclick="showPage('user-category')">← Back</button>
+  <div class="page-header"><h2>💻 IT Staff Complaints</h2><p>Select a problem or describe your issue</p></div>
+  <div class="problem-container">
+    <h3 class="problem-title">Common Issues</h3><div class="problem-list" id="it-problems"></div>
+    <h3 class="problem-title">Describe Your Problem</h3><textarea class="custom-problem" id="it-desc" placeholder="Type your problem here in detail..."></textarea>
+    <div class="photo-upload"><label for="it-photo">📷 Take a photo or choose from gallery (max 5 photos, 5 MB each)</label><input type="file" id="it-photo" accept="image/*" capture="environment" multiple onchange="previewPhotos('IT')"><div class="photo-preview" id="it-preview"></div></div>
+    <button class="submit-btn" onclick="submitComplaint('IT')">Submit Complaint</button>
+  </div>
+</section>
+
+<section id="page-cleaning" class="page complaint-page">
+  <button class="back-btn" onclick="showPage('user-category')">← Back</button>
+  <div class="page-header"><h2>🧹 Cleaning Staff Complaints</h2><p>Select a problem or describe your issue</p></div>
+  <div class="problem-container">
+    <h3 class="problem-title">Common Issues</h3><div class="problem-list" id="cleaning-problems"></div>
+    <h3 class="problem-title">Describe Your Problem</h3><textarea class="custom-problem" id="cleaning-desc" placeholder="Type your problem here in detail..."></textarea>
+    <div class="photo-upload"><label for="cleaning-photo">📷 Take a photo or choose from gallery (max 5 photos, 5 MB each)</label><input type="file" id="cleaning-photo" accept="image/*" capture="environment" multiple onchange="previewPhotos('Cleaning')"><div class="photo-preview" id="cleaning-preview"></div></div>
+    <button class="submit-btn" onclick="submitComplaint('Cleaning')">Submit Complaint</button>
+  </div>
+</section>
+
+<section id="page-admin" class="page">
+  <button class="back-btn" onclick="showPage('role-select')">← Back</button><button class="back-btn logout-btn" onclick="adminLogout()">Logout</button>
+  <div class="page-header"><h2>👨‍💼 Admin Dashboard</h2><p>View complaints, photos and complete status history</p></div>
+  <div class="admin-container">
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterComplaints('all',this)">All</button>
+      <button class="filter-btn" onclick="filterComplaints('Teaching',this)">📚 Teaching</button>
+      <button class="filter-btn" onclick="filterComplaints('IT',this)">💻 IT</button>
+      <button class="filter-btn" onclick="filterComplaints('Cleaning',this)">🧹 Cleaning</button>
+      <button class="filter-btn" onclick="filterComplaints('Pending',this)">⏳ Pending</button>
+      <button class="filter-btn" onclick="filterComplaints('Processing',this)">🔄 Processing</button>
+      <button class="filter-btn" onclick="filterComplaints('Resolved',this)">✅ Resolved</button>
+    </div>
+    <div id="complaints-list"></div>
+  </div>
+</section>
+
+<div class="overlay" id="overlay"></div>
+<div class="success-message" id="success-message">
+  <div class="success-icon">✅</div><h2 style="color:#1e3a8a">Complaint Submitted!</h2>
+  <p>Your complaint has been saved successfully.</p>
+  <button class="submit-btn" style="width:auto;padding:12px 35px" onclick="closeSuccess()">OK</button>
+</div>
+
+<script>
+const STORAGE_KEY = 'campusSolverComplaints_v1';
+let complaints = loadComplaints();
+let selectedProblems = {Teaching:[],IT:[],Cleaning:[]};
+let verifiedEmail = null;
+let demoOtp = null;
+let adminToken = null;
+let currentFilter = 'all';
+
+const problemData = {
+ Teaching:["Projector Not Working","AC Not Working","Classroom Not Clean","Furniture Damaged","Whiteboard Markers Needed","Mic/Speaker Issues","Lights Not Working","Fan Not Working","Window/Door Broken","Internet Not Working"],
+ IT:["Computer Not Starting","Software Installation Needed","Network/WiFi Issue","Printer Not Working","Password Reset Required","System Running Slow","Virus/Malware Issue","Hardware Replacement Needed","Server Down","Email Issues"],
+ Cleaning:["Equipment Needed","Tools Broken","Tools Damaged","Cleaning Supplies Shortage","Protective Gear Needed","Cart/Trolley Damaged","Vacuum Cleaner Not Working","Mop/Bucket Needed","Uniform Required","Safety Equipment Needed"]
+};
+
+function loadComplaints(){
+ try { const saved=localStorage.getItem(STORAGE_KEY); return saved?JSON.parse(saved):[]; }
+ catch(e){ return []; }
+}
+function saveComplaints(){
+ try { localStorage.setItem(STORAGE_KEY,JSON.stringify(complaints)); }
+ catch(e){ alert('Browser storage is full. Please use fewer/smaller photos.'); }
+}
+function escapeHTML(value){
+ return String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+function getDateTime(){
+ const now=new Date();
+ return {iso:now.toISOString(),formatted:now.toLocaleString('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})};
+}
+function showPage(pageId){
+ if(pageId==='admin'&&!adminToken) pageId='admin-login';
+ if(pageId==='user-category'&&!verifiedEmail) pageId='student-verify';
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ const page=document.getElementById('page-'+pageId);
+ if(page) page.classList.add('active');
+ if(pageId==='admin') renderAdminComplaints(currentFilter);
+}
+function setMsg(id,message,type=''){
+ const el=document.getElementById(id);el.textContent=message;el.className='auth-msg '+type;
+}
+function adminLogin(){
+ const username=document.getElementById('adm-user').value.trim();
+ const password=document.getElementById('adm-pass').value;
+ if(username==='admin'&&password==='admin123'){
+  adminToken='demo-admin';document.getElementById('adm-pass').value='';setMsg('adm-msg','');showPage('admin');
+ }else setMsg('adm-msg','Incorrect username or password. Demo: admin / admin123.','error');
+}
+function adminLogout(){adminToken=null;showPage('role-select');}
+function sendOtp(){
+ const email=document.getElementById('stu-email').value.trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setMsg('stu-msg','Enter a valid email address.','error');return;}
+ verifiedEmail=null;demoOtp=String(Math.floor(100000+Math.random()*900000));
+ document.getElementById('otp-step').style.display='block';
+ setMsg('stu-msg','Demo code: '+demoOtp+' (No real email is sent in this single-file version.)','ok');
+}
+function verifyOtp(){
+ const otp=document.getElementById('stu-otp').value.trim();
+ if(!demoOtp||otp!==demoOtp){setMsg('stu-msg','Incorrect code. Please try again.','error');return;}
+ verifiedEmail=document.getElementById('stu-email').value.trim().toLowerCase();
+ demoOtp=null;document.getElementById('stu-otp').value='';setMsg('stu-msg','Email verified.','ok');showPage('user-category');
+}
+function renderProblems(category){
+ const container=document.getElementById(category.toLowerCase()+'-problems');
+ container.innerHTML='';
+ problemData[category].forEach(problem=>{
+  const btn=document.createElement('button');btn.className='problem-btn';btn.textContent=problem;
+  btn.type='button';btn.onclick=()=>toggleProblem(category,problem,btn);container.appendChild(btn);
+ });
+}
+function openComplaintPage(category){showPage(category.toLowerCase());renderProblems(category);}
+function toggleProblem(category,problem,btn){
+ const list=selectedProblems[category],index=list.indexOf(problem);
+ if(index>-1){list.splice(index,1);btn.classList.remove('selected');}
+ else{list.push(problem);btn.classList.add('selected');}
+}
+function previewPhotos(category){
+ const input=document.getElementById(category.toLowerCase()+'-photo');
+ const preview=document.getElementById(category.toLowerCase()+'-preview');
+ preview.innerHTML='';
+ const files=Array.from(input.files);
+ if(files.length>5){alert('Maximum 5 photos allowed.');input.value='';return;}
+ for(const file of files){
+  if(!file.type.startsWith('image/')){alert('Please select image files only.');input.value='';preview.innerHTML='';return;}
+  if(file.size>5*1024*1024){alert('Each photo must be 5 MB or smaller.');input.value='';preview.innerHTML='';return;}
+ }
+ files.forEach(file=>{
+  const reader=new FileReader();reader.onload=e=>{const img=document.createElement('img');img.src=e.target.result;img.alt='Photo preview';preview.appendChild(img);};reader.readAsDataURL(file);
+ });
+}
+function readPhotos(category){
+ const input=document.getElementById(category.toLowerCase()+'-photo');
+ return Promise.all(Array.from(input.files).map(file=>new Promise((resolve,reject)=>{
+  const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read a selected photo.'));reader.readAsDataURL(file);
+ })));
+}
+async function submitComplaint(category){
+ if(!verifiedEmail){alert('Please verify your email first.');showPage('student-verify');return;}
+ const desc=document.getElementById(category.toLowerCase()+'-desc').value.trim();
+ const problems=selectedProblems[category];
+ if(!problems.length&&!desc){alert('Please select at least one problem or describe your issue.');return;}
+ const submitButton=document.querySelector('#page-'+category.toLowerCase()+' .submit-btn');
+ submitButton.disabled=true;submitButton.textContent='Submitting...';
+ try{
+  const photos=await readPhotos(category),stamp=getDateTime();
+  const complaint={
+   id:Date.now(),category,issues:[...problems],description:desc,email:verifiedEmail,
+   status:'Pending',submittedAt:stamp.iso,submittedDate:stamp.formatted,photos,
+   history:[{status:'Pending',action:'Complaint Raised',updatedBy:verifiedEmail,dateTime:stamp.iso,formattedDate:stamp.formatted}]
+  };
+  complaints.unshift(complaint);saveComplaints();
+  selectedProblems[category]=[];document.getElementById(category.toLowerCase()+'-desc').value='';
+  document.getElementById(category.toLowerCase()+'-photo').value='';
+  document.getElementById(category.toLowerCase()+'-preview').innerHTML='';
+  renderProblems(category);
+  document.getElementById('overlay').style.display='block';document.getElementById('success-message').style.display='block';
+ }catch(error){alert(error.message||'Unable to submit complaint.');}
+ finally{submitButton.disabled=false;submitButton.textContent='Submit Complaint';}
+}
+function closeSuccess(){
+ document.getElementById('overlay').style.display='none';document.getElementById('success-message').style.display='none';showPage('user-category');
+}
+function getCategoryIcon(category){return {Teaching:'📚',IT:'💻',Cleaning:'🧹'}[category]||'📋';}
+function getStatusIcon(status){return {Pending:'⏳',Processing:'🔄',Resolved:'✅'}[status]||'📋';}
+function updateStatus(id,newStatus){
+ const complaint=complaints.find(c=>c.id===id);if(!complaint||complaint.status===newStatus)return;
+ const stamp=getDateTime();complaint.status=newStatus;
+ if(!Array.isArray(complaint.history))complaint.history=[];
+ complaint.history.push({status:newStatus,action:newStatus==='Resolved'?'Complaint Resolved':'Status Updated',updatedBy:'Admin',dateTime:stamp.iso,formattedDate:stamp.formatted});
+ if(newStatus==='Resolved'){complaint.resolvedAt=stamp.iso;complaint.resolvedDate=stamp.formatted;}
+ else{complaint.resolvedAt=null;complaint.resolvedDate=null;}
+ saveComplaints();renderAdminComplaints(currentFilter);
+}
+function filterComplaints(filter,btn){
+ currentFilter=filter;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAdminComplaints(filter);
+}
+function renderAdminComplaints(filter='all'){
+ currentFilter=filter;const container=document.getElementById('complaints-list');
+ const filtered=filter==='all'?complaints:complaints.filter(c=>c.category===filter||c.status===filter);
+ if(!filtered.length){container.innerHTML='<div class="empty-state"><div style="font-size:50px">📭</div><h3>No Complaints Found</h3><p>No complaints match this filter.</p></div>';return;}
+ container.innerHTML=filtered.map(c=>{
+  const history=Array.isArray(c.history)?c.history:[];
+  const photos=Array.isArray(c.photos)?c.photos:[];
+  const issues=Array.isArray(c.issues)?c.issues:[];
+  return `<article class="complaint-card">
+   <div class="complaint-header"><span class="complaint-category category-${escapeHTML(c.category.toLowerCase())}">${getCategoryIcon(c.category)} ${escapeHTML(c.category)}</span><span class="meta">Complaint ID: ${escapeHTML(c.id)}</span></div>
+   <div class="complaint-issue">${escapeHTML(issues.length?issues.join(', '):'Custom Issue')}</div>
+   <div class="complaint-desc">${escapeHTML(c.description||'No additional description provided.')}</div>
+   <div class="meta">📅 <b>Complaint Raised:</b> ${escapeHTML(c.submittedDate||c.date||'Unavailable')}</div>
+   <div class="meta">✉️ <b>Student:</b> ${escapeHTML(c.email||'Not provided')}</div>
+   ${photos.length?`<h4 style="color:#1e3a8a;margin-top:14px">📷 Attached Photos</h4><div class="photo-preview">${photos.map((p,i)=>`<a href="${p}" target="_blank" rel="noopener"><img src="${p}" alt="Complaint photo ${i+1}"></a>`).join('')}</div>`:'<div class="meta">No photos attached.</div>'}
+   ${c.resolvedDate?`<div class="meta">✅ <b>Resolved On:</b> ${escapeHTML(c.resolvedDate)}</div>`:''}
+   <div class="complaint-footer" style="margin-top:15px;padding-top:13px;border-top:1px solid #eee">
+    <span class="status-badge status-${escapeHTML(c.status.toLowerCase())}">${getStatusIcon(c.status)} ${escapeHTML(c.status)}</span>
+    <select class="status-select" aria-label="Update complaint status" onchange="updateStatus(${Number(c.id)},this.value)">
+     <option value="Pending" ${c.status==='Pending'?'selected':''}>⏳ Pending</option>
+     <option value="Processing" ${c.status==='Processing'?'selected':''}>🔄 Processing</option>
+     <option value="Resolved" ${c.status==='Resolved'?'selected':''}>✅ Resolved</option>
+    </select>
+   </div>
+   <div class="history-box"><h4>🕒 Complaint Activity History</h4>
+    ${history.length?history.map(h=>`<div class="history-item"><b>${escapeHTML(h.action||'Status Updated')}</b><br>Status: ${escapeHTML(h.status)}<br>Updated by: ${escapeHTML(h.updatedBy||'Admin')}<br>📅 ${escapeHTML(h.formattedDate||h.dateTime||'Date unavailable')}</div>`).join(''):'<p>No history available.</p>'}
+   </div>
+  </article>`;
+ }).join('');
+}
+</script>
+</body>
+</html>
