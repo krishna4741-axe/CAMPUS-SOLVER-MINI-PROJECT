@@ -1,0 +1,94 @@
+
+package com.campusolver;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+
+@SpringBootApplication
+@RestController
+@CrossOrigin(origins = "*")
+@RequestMapping("/api/complaints")
+public class CampusSolverApplication {
+
+    // Store complaints temporarily in memory
+    private final List<Map<String, Object>> complaints =
+            new ArrayList<>();
+
+    private int complaintId = 1;
+
+    // Main method
+    public static void main(String[] args) {
+        SpringApplication.run(
+            CampusSolverApplication.class, args
+        );
+    }
+
+    // Submit a new complaint
+    @PostMapping
+    public Map<String, Object> submitComplaint(
+            @RequestBody Map<String, Object> complaint) {
+
+        complaint.put("id", complaintId++);
+        complaint.put("status", "Pending");
+        complaint.put("date", new Date().toString());
+
+        complaints.add(complaint);
+
+        return complaint;
+    }
+
+    // Get all complaints (Admin)
+    @GetMapping
+    public List<Map<String, Object>> getAllComplaints() {
+        return complaints;
+    }
+
+    // Get complaints by student email
+    @GetMapping("/user/{email}")
+    public List<Map<String, Object>> getUserComplaints(
+            @PathVariable String email) {
+
+        List<Map<String, Object>> result =
+                new ArrayList<>();
+
+        for (Map<String, Object> c : complaints) {
+            if (email.equals(c.get("email"))) {
+                result.add(c);
+            }
+        }
+
+        return result;
+    }
+
+    // Update complaint status (Admin)
+    @PutMapping("/{id}")
+    public Map<String, Object> updateStatus(
+            @PathVariable int id,
+            @RequestBody Map<String, String> data) {
+
+        for (Map<String, Object> c : complaints) {
+            if (c.get("id").equals(id)) {
+                c.put("status", data.get("status"));
+                c.put("updatedAt", new Date().toString());
+                return c;
+            }
+        }
+
+        throw new RuntimeException("Complaint not found");
+    }
+
+    // Delete complaint
+    @DeleteMapping("/{id}")
+    public String deleteComplaint(@PathVariable int id) {
+
+        boolean removed = complaints.removeIf(
+            c -> c.get("id").equals(id)
+        );
+
+        return removed
+            ? "Complaint deleted successfully"
+            : "Complaint not found";
+    }
+}
